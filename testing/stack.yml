@@ -1,0 +1,42 @@
+x-app: &app
+  build: ../backend
+  environment:
+    DATABASE_URL: postgresql+psycopg://flower:flower@db:5432/flower_test
+    DELIVERY_PROVIDERS: mock
+    DELIVERY_CACHE_TTL_SECONDS: "1800"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: flower_test
+      POSTGRES_USER: flower
+      POSTGRES_PASSWORD: flower
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "flower", "-d", "flower_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+  migrate:
+    <<: *app
+    command: alembic upgrade head
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build: ../frontend
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
