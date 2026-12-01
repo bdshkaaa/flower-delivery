@@ -1,0 +1,12 @@
+services:
+  check:
+    build: ./browser
+    environment:
+      HOME: /tmp
+    shm_size: 1gb
+    depends_on:
+      frontend:
+        condition: service_healthy
+    user: "${CHECK_UID:-1000}:${CHECK_GID:-1000}"
+    volumes:
+      - ${REPORT_DIR:?set by check-stack.sh}:/reports
