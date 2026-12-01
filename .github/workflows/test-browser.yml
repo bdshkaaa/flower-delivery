@@ -1,0 +1,20 @@
+name: Выбор букета в браузере
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Выбор букета в браузере
+        run: bash testing/check-stack.sh browser
+      - name: Сохранить отчёт
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flower-browser
+          path: reports/
+          if-no-files-found: warn
