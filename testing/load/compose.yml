@@ -1,0 +1,14 @@
+services:
+  check:
+    build: ../backend
+    command: python /checks/profile.py
+    environment:
+      LOAD_PROFILE: ${LOAD_PROFILE:-full}
+      SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
+    user: "${CHECK_UID:-1000}:${CHECK_GID:-1000}"
+    volumes:
+      - ./load:/checks:ro
+      - ${REPORT_DIR:?set by check-stack.sh}:/reports
+    depends_on:
+      frontend:
+        condition: service_healthy
