@@ -1,0 +1,16 @@
+services:
+  check:
+    build: ../backend
+    command: python /checks/stress.py
+    environment:
+      SOURCE_REVISION: ${SOURCE_REVISION:-unknown}
+      PYTHONDONTWRITEBYTECODE: "1"
+    user: "${CHECK_UID:-1000}:${CHECK_GID:-1000}"
+    volumes:
+      - ./stress/stress.py:/checks/stress.py:ro
+      - ./load/profile.py:/checks/flower_profile.py:ro
+      - ${REPORT_DIR:?set by check-stack.sh}:/reports
+      - ../docs/testing:/results
+    depends_on:
+      frontend:
+        condition: service_healthy
